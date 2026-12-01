@@ -10,6 +10,9 @@
   let i = picks.length;
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ date: today, picks })); } catch (e) {} }
 
+  // The word, sized by the page's .fit rule so it never breaks mid-word on a narrow phone.
+  function fit(el, w) { el.className = "fit"; el.textContent = w; el.style.setProperty("--len", w.length); return el; }
+
   function show() {
     const p = pairs[i];
     $("progress").textContent = `${i + 1} de ${pairs.length}`;
@@ -17,7 +20,8 @@
     $("next").hidden = true;
     $("pair").replaceChildren(...p.map(w => {
       const b = document.createElement("button");
-      b.className = "pw"; b.textContent = w; b.dataset.w = w;
+      b.className = "pw"; b.dataset.w = w;
+      b.append(fit(document.createElement("span"), w));
       b.onclick = () => pick(w);
       return b;
     }));
@@ -69,7 +73,7 @@
     const cell = (w, n) => {
       const d = document.createElement("span");
       d.className = "w" + (w === r.pick ? " picked" : "");
-      const b = document.createElement("b"); b.textContent = w;
+      const b = fit(document.createElement("b"), w);
       const c = document.createElement("span"); c.className = "c"; c.textContent = L.fmt(n);
       d.append(b, c);
       return d;
