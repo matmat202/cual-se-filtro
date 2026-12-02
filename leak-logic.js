@@ -161,6 +161,20 @@
     return `${p.year}-${p.month}-${p.day}`;
   }
 
+  // Milliseconds until the next ten: Mexico City's next midnight, read from its wall clock
+  // (not the phone's), so a player in California is told the family's hour, not theirs.
+  function untilNext(now) {
+    const p = {};
+    for (const x of new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(now)) p[x.type] = +x.value;
+    return 864e5 - ((p.hour * 60 + p.minute) * 60 + p.second) * 1e3 - now.getUTCMilliseconds();
+  }
+  // "Las próximas diez salen en 3 h 5 min." Minutes round up, so it never reads "0 min".
+  function nextText(ms) {
+    const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60), r = m % 60;
+    const t = m < 60 ? `${m} min` : r ? `${h} h ${r} min` : `${h} h`;
+    return `Las próximas diez salen en ${t}.`;
+  }
+
   // Yesterday's ten for someone who missed it (or wants to argue about it): the same
   // pairs everybody got the day before iso, more-leaked word first, nobody's taps.
   function yesterday(counts, iso) {
@@ -171,6 +185,6 @@
     }) };
   }
 
-  const api = { ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, yesterday };
+  const api = { ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, yesterday, untilNext, nextText };
   if (typeof module !== "undefined") module.exports = api; else root.Leak = api;
 })(this);

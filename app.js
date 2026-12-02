@@ -56,9 +56,19 @@
     hist = L.record(hist, today, right);
     try { localStorage.setItem(KEY + "-dias", JSON.stringify(hist)); } catch (e) {}
     $("streak").textContent = L.streakText(L.streak(hist, today));
-    $("share-line").textContent = L.shareText(C, pairs, picks, today, URL).split("\n")[1] + " · Mañana hay otras diez.";
+    $("share-line").textContent = L.shareText(C, pairs, picks, today, URL).split("\n")[1];
     $("review").replaceChildren(...L.review(C, pairs, picks).map(row));
+    tick(); setInterval(tick, 3e4);
   }
+
+  // When the next ten come out, on Mexico City's clock. A tab left open past midnight
+  // offers the new day instead of counting to the one after.
+  function tick() {
+    const now = new Date();
+    if (L.gameDay(now) !== today) { $("next-ten").textContent = ""; $("new-day").hidden = false; return; }
+    $("next-ten").textContent = L.nextText(L.untilNext(now));
+  }
+  $("new-day").onclick = () => location.reload();
 
   // One answer row: [mark] winner (count) > loser (count); the player's tap underlined.
   function row(r) {
