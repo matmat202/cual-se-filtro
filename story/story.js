@@ -7,6 +7,8 @@ import { layout, mixed, won, isName, cats, STEPS, LOG, RATE, COL } from './layou
 
 const fmt = (n) => n.toLocaleString('es-MX');
 const pct = (v) => `${Math.round(v * 100)}%`;
+/* axis ticks: 10,000,000 on a 375 px phone runs into its neighbour, so 10 M, 10 mil */
+const short = (n) => (n >= 1e6 ? `${fmt(n / 1e6)} M` : n >= 1e3 ? `${fmt(n / 1e3)} mil` : fmt(n));
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 export function numbers(D) {
@@ -22,6 +24,8 @@ export function numbers(D) {
     n_names: nm.length, n_play: D.words.length,
     sh_max: Math.max(...D.shuffles), sh_med: median(D.shuffles), as_high: D.shuffles.filter((v) => v >= rate).length,
     worst: Math.min(...Object.values(per).map(([a, b]) => a / b)),
+    n_named: Object.keys(per).length, n_half: Object.values(per).filter(([a, b]) => a / b > 0.5).length,
+    losers: Object.entries(per).filter(([, [a, b]]) => a / b <= 0.5).sort(([, x], [, y]) => x[0] / x[1] - y[0] / y[1]).map(([i]) => D.words[i].w),
     n_uniq: uniq.size, uniq_rate: [...uniq.values()].filter((p) => won(D, p)).length / uniq.size,
     med_name: median(nm), med_other: median(ot),
     smallest: D.words.filter((_, i) => isName(D, i)).reduce((a, b) => (b.n < a.n ? b : a)),
@@ -44,6 +48,9 @@ export function fact(D, spec) {
     case 'sh_med': return pct(N.sh_med);
     case 'sh_max': return pct(N.sh_max);
     case 'worst': return pct(N.worst);
+    case 'n_named': return fmt(N.n_named);
+    case 'n_half': return fmt(N.n_half);
+    case 'losers': return N.losers.length ? N.losers.join(N.losers.length > 2 ? ', ' : ' y ') : null;
     case 'n_uniq': return fmt(N.n_uniq);
     case 'uniq_rate': return pct(N.uniq_rate);
     case 'med_name': return fmt(N.med_name);
@@ -103,7 +110,7 @@ async function main() {
     gAxis.replaceChildren(); gLab.replaceChildren();
     const labs = [];
     if (name === 'words') {
-      for (let v = LOG[0]; v <= LOG[1]; v++) { grid(L.X(10 ** v), 0, L.X(10 ** v), H); tick(L.X(10 ** v), H + 16, fmt(10 ** v), 'tick mid'); }
+      for (let v = LOG[0]; v <= LOG[1]; v++) { grid(L.X(10 ** v), 0, L.X(10 ** v), H); tick(L.X(10 ** v), H + 16, short(10 ** v), 'tick mid'); }
       tick(W / 2, H + 32, 'veces vista en filtraciones (escala logarítmica)', 'tick mid');
       L.C.forEach((c, k) => tick(4, L.Y(k) - (H / L.C.length) * 0.5 + 12, c, 'tick cat'));
       // the smallest name's label goes under its dot, so it can't meet the biggest name's on a phone

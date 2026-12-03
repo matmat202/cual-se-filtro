@@ -9,6 +9,7 @@
   // played (and saved on someone's phone) keeps its ten pairs.
   const DEBUT = {
     "2026-11-14": "necaxa pachuca xolos tuzos aguilas americanista leon barcelona realmadrid messi chicharito jose juan carlos miguel luis javier ricardo fernando roberto gabriela alejandra adriana veronica patricia rosa carmen maria ximena valeria regina santiago emiliano diego tequiero mibebe bebe novio novia mireina reina hermosa bonita guapo carino mexicano cerveza mezcal chilango guey frijol tortilla mariachi futbol tamal elote churro conejo aguila lobo diostebendiga jehova oaxaca cancun tijuana merida veracruz sinaloa chihuahua jalisco michoacan acapulco chiapas morelia queretaro",
+    "2026-12-04": "cruzazul1 america10 monarcas eltri campeon lafiera antonio francisco manuel pedro rafael eduardo sergio jorge arturo alberto raul oscar hector martha laura monica claudia leticia silvia andrea paola karla brenda fatima camila renata natalia valentina leonardo sebastian preciosa chiquita gordito amormio tesoro abuelita hermano hermana mamita papito pozole chilaquiles mole horchata jalapeno jalapeño salsa selena luismiguel chente chespirito elchavo firulais canelo bombon chispa libertad esperanza felicidad secreto sanjudas guadalupana milagro zacatecas durango sonora hermosillo culiacan mazatlan saltillo torreon mexicali ensenada tampico xalapa cuernavaca yucatan guanajuato",
   };
   const since = {};
   for (const [d, ws] of Object.entries(DEBUT)) for (const w of ws.split(" ")) since[w] = d;

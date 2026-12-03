@@ -7,7 +7,7 @@
  * given the name label, stacked by their win rate, with the real names as one red dot.
  */
 export const COL = { name: '#b3261e', other: '#8a857e', lost: '#cfcac3', ink: '#1d1a18', faint: '#cfcac3' };
-export const LOG = [2, 7];        // words: log10 of the count
+export const LOG = [1, 7];        // words: log10 of the count
 export const RATE = [0.3, 0.9];   // shuffle: share of mixed pairs the group won
 export const BIN = 0.01;
 
@@ -63,7 +63,7 @@ export function layout(name, D, w, h) {
   const X = (v) => pad + ((v - RATE[0]) / (RATE[1] - RATE[0])) * (w - 2 * pad);
   const bins = {};
   const most = Math.max(...Object.values(D.shuffles.reduce((m, v) => { const b = Math.round(v / BIN); m[b] = (m[b] || 0) + 1; return m; }, {})));
-  const r = Math.max(1, Math.min(4, (h - 2 * pad) / (2 * most + 2), (w - 2 * pad) / ((RATE[1] - RATE[0]) / BIN) / 2.2));
+  const r = Math.max(0.5, Math.min(4, (h - 2 * pad) / (2 * most + 2), (w - 2 * pad) / ((RATE[1] - RATE[0]) / BIN) / 2.2));
   out.shuffles = D.shuffles.map((v) => {
     const b = Math.round(v / BIN), k = (bins[b] = (bins[b] || 0) + 1) - 1;
     return { x: X(b * BIN), y: h - pad - r - k * 2 * r, r, fill: COL.other, op: 0.7 };

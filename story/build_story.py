@@ -135,9 +135,10 @@ def main():
         "n_names": len(names), "n_play": len(play),
         "sh_max": max(sh), "sh_med": sorted(sh)[len(sh) // 2], "as_high": sum(x >= won / n for x in sh),
         "worst": min(r[0] / r[1] for r in per.values()),
+        "n_named": len(per), "n_half": sum(r[0] / r[1] > 0.5 for r in per.values()),
     }
     D = {
-        "source": "Have I Been Pwned, Pwned Passwords (api.pwnedpasswords.com/range), counts fetched November 2026",
+        "source": "Have I Been Pwned, Pwned Passwords (api.pwnedpasswords.com/range), counts fetched November and December 2026",
         "start": START, "days": DAYS, "seed": SEED,
         "words": [{"w": w, "n": c[w], "cat": cat[w]} for w in play],
         "pairs": [[idx[a], idx[b]] for a, b in pairs],
