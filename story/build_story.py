@@ -52,11 +52,12 @@ def logic():
         for w in ws.split():
             debut[w] = d
     lo, hi = map(float, re.search(r"MIN_RATIO = ([\d.]+), MAX_RATIO = ([\d.]+);", s).groups())
-    return gen, debut, lo, hi
+    fresh, week = re.search(r'FRESH = "(\d{4}-\d\d-\d\d)", WEEK = (\d+);', s).groups()
+    return gen, debut, lo, hi, fresh, int(week)
 
 
-def daily_pairs(c, iso, gen, debut, lo, hi, n=PER_DAY):
-    words = sorted(w for w in c if w not in gen and not debut.get(w, "") > iso)
+def draw(c, iso, gen, debut, lo, hi, recent=frozenset(), n=PER_DAY):
+    words = sorted(w for w in c if w not in gen and not debut.get(w, "") > iso and w not in recent)
     r = mulberry32(int(iso.replace("-", "")))
     used, out = set(), []
     for _ in range(5000):
@@ -72,6 +73,24 @@ def daily_pairs(c, iso, gen, debut, lo, hi, n=PER_DAY):
         used |= {a, b}
         out.append([a, b] if r() < 0.5 else [b, a])
     return out
+
+
+def all_pairs(c, days, gen, debut, lo, hi, fresh, week):
+    """dailyPairs for each day in days (ascending, consecutive): from fresh on, no word
+    drawn in the week days before it (the game's memo, as a forward loop)"""
+    seen = {}
+
+    def day(iso):
+        if iso not in seen:
+            if iso < fresh:
+                seen[iso] = draw(c, iso, gen, debut, lo, hi)
+            else:
+                d = date.fromisoformat(iso)
+                recent = {w for k in range(1, week + 1) for p in day((d - timedelta(k)).isoformat()) for w in p}
+                out = draw(c, iso, gen, debut, lo, hi, recent)
+                seen[iso] = out if len(out) == PER_DAY else draw(c, iso, gen, debut, lo, hi)
+        return seen[iso]
+    return [p for iso in days for p in day(iso)]
 
 
 def categories():
@@ -103,10 +122,10 @@ def main():
     c = json.load(open(COUNTS, encoding="utf-8"))
     cat = categories()
     assert set(cat) == set(c), f"words.txt and counts.json differ: {sorted(set(cat) ^ set(c))}"
-    gen, debut, lo, hi = logic()
+    gen, debut, lo, hi, fresh, week = logic()
     d0 = date.fromisoformat(START)
     days = [(d0 + timedelta(i)).isoformat() for i in range(DAYS)]
-    pairs = [p for iso in days for p in daily_pairs(c, iso, gen, debut, lo, hi)]
+    pairs = all_pairs(c, days, gen, debut, lo, hi, fresh, week)
     play = sorted({w for p in pairs for w in p})
     names = {w for w in play if cat[w] == NAMES}
     won, n = mixed(pairs, names, c)

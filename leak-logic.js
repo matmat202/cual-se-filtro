@@ -32,9 +32,14 @@
   }
   function dateSeed(iso) { return Number(iso.replace(/-/g, "")); }
 
-  // Ten pairs, no password used twice in one day.
-  function dailyPairs(counts, iso, n = 10) {
-    const words = Object.keys(counts).filter(w => !GENERIC.has(w) && !(since[w] > iso)).sort();
+  // Ten pairs, no password used twice in one day. From FRESH on, none of the words drawn
+  // in the WEEK before either: with ~220 words drawn at random, half of each day's twenty
+  // had already come up that week. Days before FRESH draw as they always did (they were
+  // played and saved on phones), so a day's ten depend on the days before it: memoised.
+  const FRESH = "2026-12-06", WEEK = 6;
+  const memo = new WeakMap();
+  function draw(counts, iso, n, recent) {
+    const words = Object.keys(counts).filter(w => !GENERIC.has(w) && !(since[w] > iso) && !recent.has(w)).sort();
     const r = rng(dateSeed(iso));
     const used = new Set(), out = [];
     for (let tries = 0; out.length < n && tries < 5000; tries++) {
@@ -45,6 +50,24 @@
       out.push(r() < 0.5 ? [a, b] : [b, a]);
     }
     return out;
+  }
+  function dailyPairs(counts, iso, n = 10) {
+    if (iso < FRESH || n !== 10) return draw(counts, iso, n, new Set());
+    let m = memo.get(counts);
+    if (!m) memo.set(counts, m = new Map());
+    if (m.has(iso)) return m.get(iso).map(p => p.slice());
+    // Fill forward from the last day known (or FRESH), so a year ahead is a loop, not a recursion.
+    const todo = [];
+    for (let d = iso; d >= FRESH && !m.has(d); d = dayBefore(d)) todo.unshift(d);
+    for (const d of todo) {
+      const recent = new Set();
+      for (let k = 1, e = dayBefore(d); k <= WEEK; k++, e = dayBefore(e))
+        for (const p of (e < FRESH ? draw(counts, e, 10, new Set()) : m.get(e))) for (const w of p) recent.add(w);
+      let out = draw(counts, d, 10, recent);
+      if (out.length < 10) out = draw(counts, d, 10, new Set()); // never a short day; the suite counts these
+      m.set(d, out);
+    }
+    return m.get(iso).map(p => p.slice());
   }
 
   function isRight(counts, pair, pick) {
@@ -186,6 +209,6 @@
     }) };
   }
 
-  const api = { ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, yesterday, untilNext, nextText };
+  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, yesterday, untilNext, nextText };
   if (typeof module !== "undefined") module.exports = api; else root.Leak = api;
 })(this);
