@@ -175,6 +175,19 @@
       (st.best > st.current ? ` · tu mejor racha: ${dias(st.best)}` : "") + ` · ${dias(st.played)} jugados`;
   }
 
+  // Your days at a glance: how many days ended 0..10, and the mean, from the same history
+  // the streak reads. Only real days up to iso with a whole score 0..10 count.
+  function tally(hist, iso) {
+    const bins = Array(11).fill(0);
+    let played = 0, sum = 0;
+    for (const [d, n] of Object.entries(hist || {}))
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= iso && Number.isInteger(n) && n >= 0 && n <= 10) { bins[n]++; played++; sum += n; }
+    return { bins, played, avg: played ? Math.round(sum * 10 / played) / 10 : 0, today: hist && Number.isInteger(hist[iso]) ? hist[iso] : null };
+  }
+  function tallyText(t) {
+    return `Promedio: ${t.avg.toFixed(1)} de 10 en ${t.played === 1 ? "1 día" : t.played + " días"}`;
+  }
+
   // The game's date: Mexico City's calendar day, wherever the phone is. Keyed on the
   // phone's own zone, a player in California stayed on yesterday's ten for the two hours
   // after midnight at home, and shared a dated result nobody in the family had.
@@ -209,6 +222,6 @@
     }) };
   }
 
-  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, yesterday, untilNext, nextText };
+  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, tally, tallyText, yesterday, untilNext, nextText };
   if (typeof module !== "undefined") module.exports = api; else root.Leak = api;
 })(this);
