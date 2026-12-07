@@ -62,14 +62,14 @@
     tick(); setInterval(tick, 3e4);
   }
 
-  // Your scores so far, one bar per score 0..10; today's bar is the dark one. A first
+  // Your scores so far, one bar per score from 10 down to your lowest day; today's bar is the dark one. A first
   // day has nothing to compare, so the panel waits for a second.
   function dist(t) {
     if (t.played < 2) return;
     const top = Math.max(...t.bins);
     $("dist-avg").textContent = L.tallyText(t);
-    $("dist").replaceChildren(...t.bins.map((n, s) => {
-      const li = document.createElement("li");
+    $("dist").replaceChildren(...L.tallyRows(t).map(s => {
+      const n = t.bins[s], li = document.createElement("li");
       if (s === t.today) li.className = "today";
       const k = document.createElement("span"); k.className = "k"; k.textContent = s;
       const bar = document.createElement("span"); bar.className = "bar";
@@ -78,7 +78,7 @@
       li.append(k, bar);
       li.setAttribute("aria-label", `${s} de 10: ${n === 1 ? "1 día" : n + " días"}`);
       return li;
-    }).reverse());
+    }));
     $("dist-box").hidden = false;
   }
 

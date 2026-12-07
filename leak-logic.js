@@ -184,6 +184,14 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= iso && Number.isInteger(n) && n >= 0 && n <= 10) { bins[n]++; played++; sum += n; }
     return { bins, played, avg: played ? Math.round(sum * 10 / played) / 10 : 0, today: hist && Number.isInteger(hist[iso]) ? hist[iso] : null };
   }
+  // The scores to draw, high to low: 10 always (the goal), down to your lowest day. Rows
+  // under it are only zeros: with every day 5..8, eleven bars were seven empty ones.
+  function tallyRows(t) {
+    const low = t.bins.findIndex(n => n > 0);
+    const rows = [];
+    for (let s = 10; s >= (low < 0 ? 10 : low); s--) rows.push(s);
+    return rows;
+  }
   function tallyText(t) {
     return `Promedio: ${t.avg.toFixed(1)} de 10 en ${t.played === 1 ? "1 día" : t.played + " días"}`;
   }
@@ -222,6 +230,6 @@
     }) };
   }
 
-  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, tally, tallyText, yesterday, untilNext, nextText };
+  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, tally, tallyRows, tallyText, yesterday, untilNext, nextText };
   if (typeof module !== "undefined") module.exports = api; else root.Leak = api;
 })(this);
