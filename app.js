@@ -145,11 +145,17 @@
       const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(pw));
       const hex = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
       const r = await fetch("https://api.pwnedpasswords.com/range/" + hex.slice(0, 5), { headers: { "Add-Padding": "true" } });
-      const n = L.countInRange(await r.text(), hex);
+      const n = r.ok ? L.countInRange(await r.text(), hex) : null;
+      if (n === null) {
+        // An error or a wifi login page is not "found nowhere": say so, keep the box for a retry.
+        out.className = ""; out.textContent = `Have I Been Pwned no contestó bien${r.ok ? "" : ` (error ${r.status})`}. Inténtalo en un rato; esto no dice nada de tu contraseña.`;
+        return;
+      }
       const v = L.verdict(C, n, pw);
       out.className = v.cls; out.textContent = v.text;
     } catch (e) {
       out.className = ""; out.textContent = "No se pudo consultar ahora (¿sin internet?).";
+      return;
     }
     $("mine").value = "";
   };

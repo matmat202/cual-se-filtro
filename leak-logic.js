@@ -105,10 +105,14 @@
   }
 
   // HIBP range body "SUFFIX:COUNT\r\n..." -> count for this full SHA-1 (hex, upper).
+  // null when the body is not a range answer at all (an error page, a café's wifi login,
+  // an empty reply): reading that as 0 told the user "No aparece en filtraciones conocidas".
   function countInRange(body, sha1) {
     const suf = sha1.slice(5).toUpperCase();
-    for (const line of body.split(/\r?\n/)) {
-      const [s, n] = line.trim().split(":");
+    const lines = String(body).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length || !lines.every(l => /^[0-9A-F]{35}:\d+$/.test(l))) return null;
+    for (const line of lines) {
+      const [s, n] = line.split(":");
       if (s === suf) return Number(n);
     }
     return 0;
