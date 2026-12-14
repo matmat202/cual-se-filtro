@@ -131,10 +131,21 @@
   }
 
   // The message a player sends the family: score, one mark per pair, the link.
-  function shareText(counts, pairs, picks, iso, url) {
+  // The family chat reads "13 dic", not "2026-12-13". Months are spelled here, not asked
+  // of the phone's Intl: a WebView without Spanish data would print "Dec" or "12".
+  const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function shortDate(iso) {
+    const [, m, d] = iso.split("-").map(Number);
+    return `${d} ${MES[m - 1]}`;
+  }
+
+  // Score line, marks, then (from a 2-day run) the streak, then the link. The streak is
+  // what a sibling can answer in the chat; a first day or a broken run says nothing.
+  function shareText(counts, pairs, picks, iso, url, st) {
     const marks = picks.map((w, k) => (isRight(counts, pairs[k], w) ? "✅" : "❌"));
     const right = marks.filter(m => m === "✅").length;
-    return `¿Cuál se filtró más? ${iso}: ${right}/${pairs.length}\n${marks.join("")}\n${url}`;
+    const run = st && st.current >= 2 ? `🔥 ${st.current} días seguidos\n` : "";
+    return `¿Cuál se filtró más? ${shortDate(iso)}: ${right}/${pairs.length}\n${marks.join("")}\n${run}${url}`;
   }
 
   // The day in review, one row per pair played: the more-leaked word first, both counts,
@@ -234,6 +245,6 @@
     }) };
   }
 
-  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shareText, review, record, dayBefore, streak, streakText, tally, tallyRows, tallyText, yesterday, untilNext, nextText };
+  const api = { FRESH, WEEK, ZONE, gameDay, GENERIC, since, playable, dailyPairs, isRight, fmt, ratioText, countInRange, verdict, rng, restore, shortDate, shareText, review, record, dayBefore, streak, streakText, tally, tallyRows, tallyText, yesterday, untilNext, nextText };
   if (typeof module !== "undefined") module.exports = api; else root.Leak = api;
 })(this);

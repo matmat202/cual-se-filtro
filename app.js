@@ -126,7 +126,9 @@
   $("next").onclick = () => (++i < pairs.length ? show() : finish());
 
   $("share").onclick = async () => {
-    const text = L.shareText(C, pairs, picks, today, URL);
+    let hist = null;
+    try { hist = JSON.parse(localStorage.getItem(KEY + "-dias")); } catch (e) {}
+    const text = L.shareText(C, pairs, picks, today, URL, L.streak(hist, today));
     try {
       if (navigator.share) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);
